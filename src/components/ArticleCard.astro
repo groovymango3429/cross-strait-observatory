@@ -1,0 +1,27 @@
+---
+import { sitePath } from '@/utils/path';
+
+interface Props {
+  title: string;
+  description: string;
+  category: string;
+  date: Date;
+  href: string;
+}
+
+const { title, description, category, date, href } = Astro.props;
+---
+
+<a class="article-card panel card-link" href={sitePath(href)}>
+  <span class="eyebrow">{category}</span>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <time datetime={date.toISOString()}>{date.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time>
+</a>
+
+<style>
+  .article-card { display: block; padding: 20px; }
+  .article-card h3 { margin: 9px 0 7px; color: var(--navy); font-size: 1.16rem; line-height: 1.3; }
+  .article-card p { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
+  .article-card time { color: #647384; font-size: .76rem; }
+</style>

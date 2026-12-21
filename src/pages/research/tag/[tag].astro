@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleCard from '@/components/ArticleCard.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { sitePath } from '@/utils/path';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  const tags = [...new Set(articles.flatMap((article) => article.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag: tag.toLowerCase().replaceAll(' ', '-') },
+    props: { tag, articles: articles.filter((article) => article.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, articles: taggedArticles } = Astro.props;
+---
+
+<SiteLayout title={`Research tagged ${tag}`} description={`Articles tagged ${tag}.`}>
+  <section class="container page-hero">
+    <a class="back-link" href={sitePath('/research/')}>← Research library</a>
+    <p class="eyebrow">Topic archive</p>
+    <h1 class="display">{tag}</h1>
+    <p class="lede">Research articles connected to this topic.</p>
+  </section>
+  <section class="container grid article-grid">
+    {taggedArticles.map((article) => <ArticleCard title={article.data.title} description={article.data.description} category={article.data.category} date={article.data.pubDate} href={`/research/${article.data.slug}/`} />)}
+  </section>
+</SiteLayout>
+
+<style>
+  .page-hero { padding-block: 50px 20px; }
+  .back-link { color: #2e6a8a; text-decoration: none; font-size: .82rem; font-weight: 700; }
+  .page-hero .eyebrow { margin-top: 20px; }
+  .page-hero h1 { margin: 8px 0; color: var(--navy); }
+  .article-grid { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 700px) { .article-grid { grid-template-columns: 1fr; } }
+</style>
