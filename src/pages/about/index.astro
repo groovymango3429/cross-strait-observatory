@@ -1,0 +1,52 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { sitePath } from '@/utils/path';
+---
+
+<SiteLayout title="About" description="Learn about Cross-Strait Observatory's independent educational purpose, editorial standards, scope, and project design.">
+  <section class="container page-hero">
+    <p class="eyebrow">About the observatory</p>
+    <h1 class="display">A public resource for careful study.</h1>
+    <p class="lede">Cross-Strait Observatory is an independent research and educational project examining Taiwan, mainland China, and the wider Indo-Pacific through history, economics, technology, language, and media.</p>
+  </section>
+  <section class="container about-grid">
+    <article>
+      <h2>Why this project exists</h2>
+      <p>Regional issues are often discussed in isolated categories. The Observatory connects historical context, public data, civilian technology, language learning, and media comparison so readers can follow the sources and ask better questions.</p>
+      <h2>How to read our work</h2>
+      <p>Research articles provide citations and scope notes. Data records link to source organizations and explain definitions and gaps. Comparisons describe differences without automatically assigning truth or bias labels.</p>
+      <h2>Educational scope</h2>
+      <p>The website is designed for general learning and research. It is not a real-time monitoring service, a substitute for professional advice, or a comprehensive account of every perspective or event.</p>
+    </article>
+    <aside class="panel principles">
+      <p class="eyebrow">Working principles</p>
+      <ul>
+        <li>Link to original sources and distinguish evidence from interpretation.</li>
+        <li>Identify missing, revised, or unavailable data rather than filling gaps silently.</li>
+        <li>Respect copyright through summaries, short permitted excerpts, and source links.</li>
+        <li>Use civilian, historical, and educational geographic context.</li>
+        <li>Make the site maintainable through content files and documented schemas.</li>
+      </ul>
+      <a href={sitePath('/sources/')}>Read source standards →</a>
+    </aside>
+  </section>
+  <section class="container contact-note">
+    <h2>Open project</h2>
+    <p>Content is maintained as structured source files so that new articles, vocabulary, and datasets can be reviewed and added without redesigning the website.</p>
+    <a class="button secondary" href={sitePath('/research/')}>Explore publications</a>
+  </section>
+</SiteLayout>
+
+<style>
+  .page-hero { padding-block: 58px 25px; }
+  .page-hero h1 { margin: 10px 0 15px; color: var(--navy); }
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr); gap: 30px; padding-block: 20px; }
+  .about-grid h2, .contact-note h2 { color: var(--navy); font-size: 1.25rem; }
+  .about-grid p { color: #586976; }
+  .principles { padding: 20px; }
+  .principles ul { padding-left: 20px; }
+  .principles li { margin: 8px 0; color: #586976; font-size: .87rem; }
+  .principles a { color: #2e6a8a; font-size: .82rem; font-weight: 700; }
+  .contact-note { border-top: 1px solid var(--line); padding-block: 20px; color: #586976; }
+  @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } }
+</style>

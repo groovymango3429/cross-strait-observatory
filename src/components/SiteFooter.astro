@@ -1,0 +1,32 @@
+---
+import { sitePath } from '@/utils/path';
+---
+
+<footer class="site-footer">
+  <div class="container footer-main">
+    <div>
+      <a class="footer-brand" href={sitePath('/')}>Cross-Strait Observatory</a>
+      <p>Independent research and education on Taiwan, mainland China, and the Indo-Pacific.</p>
+    </div>
+    <div class="footer-links">
+      <a href={sitePath('/sources/')}>Sources &amp; methodology</a>
+      <a href={sitePath('/about/')}>About the project</a>
+      <a href={sitePath('/research/')}>Research archive</a>
+    </div>
+  </div>
+  <div class="container footer-note">
+    <span>Educational resource. Interpretations and limitations are stated with each item.</span>
+    <span>© {new Date().getFullYear()} Cross-Strait Observatory</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: 80px; background: #122a3a; color: #e8eef1; }
+  .footer-main { padding: 34px 0; display: flex; justify-content: space-between; gap: 28px; }
+  .footer-brand { font-size: 1rem; text-decoration: none; font-weight: 750; }
+  .footer-main p { max-width: 440px; margin: 8px 0 0; color: #b7c5ce; font-size: .89rem; }
+  .footer-links { display: flex; gap: 18px; flex-wrap: wrap; align-content: start; }
+  .footer-links a { color: #d7e3e9; font-size: .85rem; text-decoration: none; }
+  .footer-note { padding: 14px 0; border-top: 1px solid #ffffff2a; display: flex; justify-content: space-between; gap: 16px; color: #b7c5ce; font-size: .75rem; }
+  @media (max-width: 640px) { .footer-main, .footer-note { flex-direction: column; } }
+</style>

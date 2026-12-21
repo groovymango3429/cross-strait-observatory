@@ -1,0 +1,104 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { datasets, sourceComparisons, technologies, timelineEvents } from '@/data/observatory';
+import { sitePath } from '@/utils/path';
+
+const externalSources = [
+  { name: 'World Bank Indicators API', purpose: 'Macroeconomic time series', url: 'https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation' },
+  { name: 'Taiwan Ministry of Economic Affairs', purpose: 'Industrial and economic policy information', url: 'https://www.moea.gov.tw/MNS/english/home/English.aspx' },
+  { name: 'Directorate-General of Budget, Accounting and Statistics', purpose: 'Taiwan official statistics', url: 'https://eng.dgbas.gov.tw/' },
+  { name: 'UN Comtrade', purpose: 'International merchandise trade statistics', url: 'https://comtradeplus.un.org/' },
+  { name: 'World Trade Organization', purpose: 'Multilateral trade history and member information', url: 'https://www.wto.org/' },
+  { name: 'Ministry of Education, Taiwan Revised Mandarin Chinese Dictionary', purpose: 'Mandarin terminology reference', url: 'https://dict.revised.moe.edu.tw/' },
+  { name: 'OpenStreetMap', purpose: 'Map tiles and geographic reference', url: 'https://www.openstreetmap.org/copyright' },
+];
+const timelineSources = [...new Set(timelineEvents.map((event) => event.source))];
+const comparisonSources = [...new Set(sourceComparisons.flatMap((comparison) => comparison.sources.map((source) => source.url)))];
+const technologySources = [...new Set(technologies.map((technology) => technology.source))];
+---
+
+<SiteLayout title="Sources and methodology" description="Review the source organizations, data methods, known limitations, and editorial standards used by Cross-Strait Observatory.">
+  <section class="container page-hero">
+    <p class="eyebrow">Transparency</p>
+    <h1 class="display">Every claim needs a trail.</h1>
+    <p class="lede">The Observatory is a guide to public material, not a replacement for it. Source, methodology, license, and limitations should be visible before a reader relies on an item.</p>
+  </section>
+  <section class="container methods">
+    <article class="panel method-card">
+      <span class="eyebrow">Data</span><h2>What we record</h2>
+      <p>Each dataset has an ID, description, publisher, original URL, license, geographic coverage, frequency, units, date range, update status, methodology, limitations, and file path.</p>
+      <p>Automated checks reject missing metadata, invalid dates, duplicate identifiers, malformed numeric values, and duplicate observations. Missing source values remain unavailable; they are never converted to zero.</p>
+    </article>
+    <article class="panel method-card">
+      <span class="eyebrow">Media</span><h2>How we compare</h2>
+      <p>Lens entries contain short editorial summaries, publication metadata, terminology notes, and direct links. We distinguish differences in interpretation from factual disagreement and avoid unsupported labels.</p>
+      <p>We do not fabricate quotations or reproduce complete articles. Readers should consult the original-language source for full context.</p>
+    </article>
+    <article class="panel method-card">
+      <span class="eyebrow">Language</span><h2>How we teach</h2>
+      <p>Vocabulary items include Traditional and Simplified forms, tone-marked pinyin, English glosses, examples, and a verification status. A dictionary reference is provided, and uncertain translations must be clearly labelled.</p>
+    </article>
+  </section>
+  <section class="container source-section">
+    <h2>Source organizations</h2>
+    <div class="source-list">
+      {externalSources.map((source) => (
+        <article class="source-row">
+          <div><h3>{source.name}</h3><p>{source.purpose}</p></div>
+          <a href={source.url} target="_blank" rel="noreferrer">Open source ↗</a>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="container source-section">
+    <h2>Sources currently referenced by the content</h2>
+    <div class="reference-groups">
+      <div><h3>Historical entries ({timelineSources.length})</h3><ul>{timelineSources.map((url) => <li><a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname} ↗</a></li>)}</ul></div>
+      <div><h3>Technology entries ({technologySources.length})</h3><ul>{technologySources.map((url) => <li><a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname} ↗</a></li>)}</ul></div>
+      <div><h3>Lens comparisons ({comparisonSources.length})</h3><ul>{comparisonSources.map((url) => <li><a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname} ↗</a></li>)}</ul></div>
+    </div>
+  </section>
+  <section class="container dataset-list">
+    <h2>Dataset records</h2>
+    {datasets.map((dataset) => (
+      <article class="panel dataset-record">
+        <div><span class="tag">{dataset.id}</span><h3>{dataset.title}</h3><p>{dataset.description}</p></div>
+        <dl><dt>Publisher</dt><dd>{dataset.sourceOrganization}</dd><dt>License</dt><dd>{dataset.license}</dd><dt>Coverage</dt><dd>{dataset.geography.join(', ')}</dd><dt>Frequency</dt><dd>{dataset.frequency}</dd><dt>Last checked</dt><dd>{dataset.lastChecked ?? 'Not yet checked'}</dd><dt>Updated</dt><dd>{dataset.lastSuccessfulUpdate ?? 'Not yet updated'}</dd></dl>
+        <a href={dataset.sourceUrl} target="_blank" rel="noreferrer">Original data source ↗</a>
+      </article>
+    ))}
+    <p><a href={sitePath('/economics/')}>View economics dashboard →</a></p>
+  </section>
+  <section class="container source-footnote">
+    <h2>Licenses and attribution</h2>
+    <p>Source material remains subject to each publisher’s terms. Map tiles require OpenStreetMap attribution. Before a dataset is added, its redistribution rights and applicable license must be checked and recorded.</p>
+    <p>Items on this site are educational summaries. Corrections should cite the relevant source and indicate the affected item.</p>
+  </section>
+</SiteLayout>
+
+<style>
+  .page-hero { padding-block: 58px 25px; }
+  .page-hero h1 { margin: 10px 0 15px; color: var(--navy); }
+  .methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding-block: 20px; }
+  .method-card { padding: 18px; }
+  .method-card h2 { color: var(--navy); font-size: 1.08rem; margin: 8px 0; }
+  .method-card p { color: #586976; font-size: .84rem; }
+  .source-section, .dataset-list, .source-footnote { padding-block: 18px; }
+  .source-section h2, .dataset-list > h2, .source-footnote h2 { color: var(--navy); font-size: 1.3rem; }
+  .source-list { background: white; border: 1px solid var(--line); }
+  .source-row { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #e8edef; }
+  .source-row:last-child { border-bottom: 0; }
+  .source-row h3, .reference-groups h3 { margin: 0; font-size: .92rem; color: var(--navy); }
+  .source-row p { margin: 3px 0 0; color: #647384; font-size: .8rem; }
+  .source-row a, .reference-groups a, .dataset-list > p a { color: #2e6a8a; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+  .reference-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .reference-groups ul { padding-left: 18px; color: #647384; font-size: .8rem; }
+  .dataset-record { display: grid; grid-template-columns: 1fr 1.1fr auto; gap: 18px; align-items: center; padding: 16px; margin-block: 10px; }
+  .dataset-record h3 { margin: 7px 0 4px; color: var(--navy); }
+  .dataset-record p { color: #647384; font-size: .8rem; margin: 0; }
+  .dataset-record dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; font-size: .75rem; }
+  .dataset-record dt { color: #647384; } .dataset-record dd { margin: 0; }
+  .dataset-record > a { color: #2e6a8a; font-size: .8rem; font-weight: 700; }
+  .source-footnote { border-top: 1px solid var(--line); color: #647384; font-size: .85rem; }
+  @media (max-width: 790px) { .methods, .reference-groups { grid-template-columns: 1fr; } .dataset-record { grid-template-columns: 1fr; } }
+</style>

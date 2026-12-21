@@ -1,0 +1,28 @@
+[
+  {
+    "id": "world-bank-gdp-growth",
+    "title": "GDP growth (annual %)",
+    "description": "Annual GDP growth rate, reported as a percentage of GDP.",
+    "sourceOrganization": "World Bank",
+    "sourceUrl": "https://api.worldbank.org/v2/country/CHN;TWN/indicator/NY.GDP.MKTP.KD.ZG",
+    "license": "World Bank Terms of Use",
+    "geography": ["Taiwan", "China"],
+    "frequency": "Annual",
+    "units": "Percent",
+    "dateRange": "1961–latest available",
+    "lastChecked": null,
+    "lastSuccessfulUpdate": null,
+    "updateFrequency": "Monthly",
+    "methodology": "Retrieved from the World Bank Indicators API; original reporting methodology is documented by the source.",
+    "limitations": [
+      "Values may be revised by the source.",
+      "A null observation is unavailable and is not interpreted as zero."
+    ],
+    "file": "/data/world-bank-gdp-growth.csv",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "countries": [
+      { "code": "TWN", "label": "Taiwan" },
+      { "code": "CHN", "label": "China" }
+    ]
+  }
+]

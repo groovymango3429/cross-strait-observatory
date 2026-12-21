@@ -2,26 +2,32 @@
   "name": "cross-strait-observatory",
   "version": "1.0.0",
   "description": "Independent research and educational platform examining Taiwan, China, technology, economics, regional security, and Mandarin.",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "python -m unittest discover -s tests -v",
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "npm run validate:data && astro check && astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "validate:data": "python scripts/validate_datasets.py",
+    "update:data": "python scripts/update_world_bank.py"
   },
-  "repository": {
-    "type": "git",
-    "url": "http://localhost:26831/groovymango3429/cross-strait-observatory"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "module",
-  "private": "true",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "astro": {
+      "svgo": {
+        "css-select": "7.0.0",
+        "css-what": "8.1.0"
+      }
+    }
+  },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.10",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
