@@ -1,0 +1,60 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import IndicatorChart from '@/components/IndicatorChart';
+import { datasets } from '@/data/observatory';
+import { sitePath } from '@/utils/path';
+
+const dataset = datasets[0];
+---
+
+<SiteLayout title="Economics and trade" description="Explore publicly sourced economic indicators, trade statistics, and transparent dataset methods related to Taiwan and the region.">
+  <section class="container page-hero">
+    <p class="eyebrow">Cross-Strait Monitor · Economics</p>
+    <h1 class="display">Economic connections, carefully measured.</h1>
+    <p class="lede">A framework for comparing official statistics, documenting sources, and making the limits of each series visible.</p>
+  </section>
+  <section class="container content-grid">
+    <article>
+      <p class="eyebrow">Available indicator</p>
+      <h2>{dataset.title}</h2>
+      <p>{dataset.description} The chart uses only cached observations returned by the World Bank connector. Missing values are not interpreted as zero.</p>
+      <IndicatorChart client:visible csvUrl={sitePath(dataset.file)} countries={dataset.countries} />
+      <div class="dataset-actions"><a class="button secondary" href={sitePath(dataset.file)} download>Download the CSV</a><a href={dataset.sourceUrl} target="_blank" rel="noreferrer">View original source ↗</a></div>
+    </article>
+    <aside class="panel methodology">
+      <h2>Reading the data</h2>
+      <dl>
+        <dt>Publisher</dt><dd>{dataset.sourceOrganization}</dd>
+        <dt>Frequency</dt><dd>{dataset.frequency}</dd>
+        <dt>Units</dt><dd>{dataset.units}</dd>
+        <dt>Last checked</dt><dd>{dataset.lastChecked ?? 'Not yet checked'}</dd>
+        <dt>Last successful update</dt><dd>{dataset.lastSuccessfulUpdate ?? 'Not yet updated'}</dd>
+      </dl>
+      <p>{dataset.methodology}</p>
+      <ul>{dataset.limitations.map((limitation) => <li>{limitation}</li>)}</ul>
+      <a href={sitePath('/sources/')}>Full source and methodology notes →</a>
+    </aside>
+  </section>
+  <section class="container note">
+    <h2>More data modules</h2>
+    <p>Trade flows, industrial production, foreign investment, and manufacturing series should be added only with a documented source, definition, reporting period, and license. No example figures are fabricated to fill gaps.</p>
+  </section>
+</SiteLayout>
+
+<style>
+  .page-hero { padding-block: 58px 24px; }
+  .page-hero h1 { color: var(--navy); margin: 10px 0 14px; }
+  .content-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, .7fr); gap: 22px; align-items: start; padding-block: 18px; }
+  article > h2 { margin: 6px 0; color: var(--navy); }
+  article > p:not(.eyebrow) { color: #586976; }
+  .methodology { padding: 20px; }
+  .methodology h2 { margin: 0 0 12px; font-size: 1.2rem; }
+  dl { display: grid; grid-template-columns: 1fr 1.2fr; gap: 7px 10px; font-size: .8rem; }
+  dt { color: #647384; } dd { margin: 0; font-weight: 650; }
+  .methodology p, .methodology li { color: #586976; font-size: .82rem; }
+  .methodology > a, .dataset-actions > a:not(.button) { color: #2e6a8a; font-weight: 700; font-size: .82rem; }
+  .dataset-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .note { border-top: 1px solid var(--line); margin-top: 28px; padding-block: 20px; color: #586976; }
+  .note h2 { font-size: 1.2rem; color: var(--navy); }
+  @media (max-width: 760px) { .content-grid { grid-template-columns: 1fr; } }
+</style>

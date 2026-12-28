@@ -1,0 +1,190 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleCard from '@/components/ArticleCard.astro';
+import SearchBox from '@/components/SearchBox';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { datasets, timelineEvents, technologies, vocabulary } from '@/data/observatory';
+import { sitePath } from '@/utils/path';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const featured = articles.filter((article) => article.data.featured).slice(0, 3);
+const recent = (featured.length ? featured : articles).slice(0, 3);
+const searchRecords = [
+  ...articles.map((article) => ({
+    title: article.data.title,
+    description: article.data.description,
+    category: article.data.category,
+    href: sitePath(`/research/${article.data.slug}/`),
+  })),
+  ...technologies.map((technology) => ({
+    title: technology.name,
+    description: technology.description,
+    category: technology.category,
+    href: sitePath('/technology/'),
+  })),
+];
+const dataset = datasets[0];
+const event = timelineEvents[timelineEvents.length - 1];
+const word = vocabulary[0];
+---
+
+<SiteLayout
+  title="Independent research on Taiwan and the Indo-Pacific"
+  description="Explore cross-Strait history, economic data, technology, regional affairs, Mandarin, and comparative media through a transparent research and education platform."
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Independent research · Public sources · Open learning</p>
+        <h1 class="display">A clearer view of a complex region.</h1>
+        <p class="hero-copy">Cross-Strait Observatory brings historical context, economic indicators, technology research, Mandarin learning, and media comparison into one open educational resource.</p>
+        <div class="hero-actions">
+          <a class="button" href={sitePath('/monitor/')}>Explore the Monitor</a>
+          <a class="button secondary" href={sitePath('/lens/')}>Compare through the Lens</a>
+        </div>
+      </div>
+      <aside class="hero-aside">
+        <span class="eyebrow">Our approach</span>
+        <p>Evidence first. Sources linked. Methods and limitations visible.</p>
+        <a href={sitePath('/sources/')}>How we work <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="container search-section">
+    <SearchBox client:load records={searchRecords} />
+  </section>
+
+  <section class="container section-block">
+    <div class="section-top">
+      <div><p class="eyebrow">Latest research</p><h2 class="section-heading">Analysis with context.</h2></div>
+      <a class="text-link" href={sitePath('/research/')}>View all research <span aria-hidden="true">→</span></a>
+    </div>
+    {recent.length ? (
+      <div class="grid article-grid">
+        {recent.map((article) => (
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            category={article.data.category}
+            date={article.data.pubDate}
+            href={`/research/${article.data.slug}/`}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="empty-note panel"><strong>Research library opening soon.</strong><p>New articles will appear here automatically as they are published.</p></div>
+    )}
+  </section>
+
+  <section class="monitor-strip">
+    <div class="container section-block">
+      <div class="section-top">
+        <div><p class="eyebrow">Cross-Strait Monitor</p><h2 class="section-heading">Start with the evidence.</h2></div>
+        <a class="text-link" href={sitePath('/monitor/')}>Open dashboard <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="grid stat-grid">
+        <a class="stat-card panel card-link" href={sitePath('/economics/')}>
+          <span class="stat-label">Economic indicator</span><strong>{dataset.title}</strong>
+          <p>Source: {dataset.sourceOrganization}. No observations are shown until verified data is available.</p>
+          <small>Last successful update: {dataset.lastSuccessfulUpdate ?? 'Not yet updated'}</small>
+          <small>Update schedule: {dataset.updateFrequency}</small>
+        </a>
+        <a class="stat-card panel card-link" href={sitePath('/history/')}>
+          <span class="stat-label">Historical context</span><strong>{event.title}</strong>
+          <p>{event.summary}</p><small>{new Date(event.date).getFullYear()} · {event.category}</small>
+        </a>
+        <a class="stat-card panel card-link" href={sitePath('/technology/')}>
+          <span class="stat-label">Technology focus</span><strong>{technologies[0].name}</strong>
+          <p>{technologies[0].description}</p><small>{technologies[0].category}</small>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section-block dual-section">
+    <div>
+      <p class="eyebrow">Cross-Strait Lens</p>
+      <h2 class="section-heading">Compare how developments are described.</h2>
+      <p class="muted">Read concise summaries side by side, follow original sources, and distinguish differences in terminology from differences in evidence.</p>
+      <a class="button secondary" href={sitePath('/lens/')}>Explore source comparisons</a>
+    </div>
+    <a class="vocab-feature panel card-link" href={sitePath('/mandarin/')}>
+      <span class="eyebrow">Mandarin term</span>
+      <strong lang="zh-Hant">{word.traditional}</strong>
+      <span lang="zh-Latn-pinyin">{word.pinyin}</span>
+      <p>{word.english}</p>
+      <small>Browse verified terminology →</small>
+    </a>
+  </section>
+
+  <section class="container closing-note">
+    <p class="eyebrow">Independent educational purpose</p>
+    <p>We provide historical and policy context for learning and research. We do not provide operational military tracking, and we do not label a source as truthful or deceptive without transparent, evidence-based criteria.</p>
+  </section>
+  <section class="container newsletter panel">
+    <div><p class="eyebrow">Newsletter</p><h2>Stay informed as the project grows.</h2><p>Newsletter signup is not configured. The form remains disabled until a privacy-conscious provider and consent process are selected.</p></div>
+    <form>
+      <label for="newsletter-email">Email address</label>
+      <div><input id="newsletter-email" type="email" placeholder="Not available yet" disabled /><button class="button" type="button" disabled>Join newsletter</button></div>
+      <small>Signup currently unavailable.</small>
+    </form>
+  </section>
+</SiteLayout>
+
+<style>
+  .hero { background: white; border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 48px; align-items: end; padding-block: clamp(52px, 8vw, 100px); }
+  .hero h1 { margin: 14px 0 20px; color: var(--navy); }
+  .hero-copy { max-width: 700px; color: #526371; font-size: clamp(1.05rem, 2vw, 1.25rem); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .hero-aside { padding: 19px; border-left: 2px solid #aac2d0; background: #f5f7f8; }
+  .hero-aside p { margin: 8px 0 15px; color: #355062; font-size: 1.05rem; font-weight: 650; }
+  .hero-aside a, .text-link { color: #2e6a8a; text-decoration: none; font-weight: 700; font-size: .86rem; }
+  .search-section { padding-top: 26px; }
+  .section-block { padding-block: 55px; }
+  .section-top { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 20px; }
+  .section-top .eyebrow { margin-bottom: 8px; }
+  .article-grid { grid-template-columns: repeat(3, 1fr); }
+  .monitor-strip { background: #eaf0f3; }
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .stat-card { display: flex; flex-direction: column; min-height: 212px; padding: 20px; }
+  .stat-label { color: #2e6a8a; font-size: .71rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 750; }
+  .stat-card strong { margin: 10px 0 6px; color: var(--navy); line-height: 1.32; }
+  .stat-card p { color: #647384; font-size: .84rem; margin: 0 0 14px; }
+  .stat-card small { margin-top: auto; color: #63727e; font-size: .74rem; }
+  .dual-section { display: grid; grid-template-columns: 1.3fr .7fr; align-items: center; gap: 40px; }
+  .dual-section .section-heading { max-width: 540px; margin: 10px 0 12px; }
+  .vocab-feature { display: flex; flex-direction: column; align-items: flex-start; padding: 22px; text-decoration: none; }
+  .vocab-feature strong { margin-top: 10px; color: var(--navy); font-size: 2.4rem; }
+  .vocab-feature > span:not(.eyebrow) { color: #536472; }
+  .vocab-feature p { margin: 4px 0 16px; }
+  .vocab-feature small { color: #2e6a8a; font-weight: 700; }
+  .closing-note { border-top: 1px solid var(--line); padding-block: 28px; color: #586976; font-size: .87rem; }
+  .closing-note p:last-child { max-width: 850px; }
+  .newsletter { display: flex; justify-content: space-between; gap: 30px; align-items: center; padding: 21px; margin-bottom: 32px; }
+  .newsletter h2 { margin: 7px 0; color: var(--navy); font-size: 1.15rem; }
+  .newsletter p:not(.eyebrow) { margin: 0; color: #647384; font-size: .84rem; max-width: 650px; }
+  .newsletter form { min-width: 300px; }
+  .newsletter label, .newsletter small { display: block; color: #647384; font-size: .75rem; }
+  .newsletter form > div { display: flex; margin-block: 4px; }
+  .newsletter input { width: 190px; padding: 8px; border: 1px solid var(--line); }
+  .newsletter button:disabled, .newsletter input:disabled { opacity: .58; cursor: not-allowed; }
+  .empty-note { padding: 22px; }
+  .empty-note p { margin: 6px 0 0; color: var(--muted); }
+  @media (max-width: 780px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    .hero-aside { max-width: 470px; }
+    .article-grid, .stat-grid { grid-template-columns: 1fr 1fr; }
+    .dual-section { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .article-grid, .stat-grid { grid-template-columns: 1fr; }
+    .section-top { align-items: flex-start; flex-direction: column; }
+    .newsletter { flex-direction: column; align-items: flex-start; }
+    .newsletter form { min-width: 0; width: 100%; }
+    .newsletter form > div { flex-direction: column; gap: 5px; }
+    .newsletter input { width: 100%; }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { technologies } from '@/data/observatory';
+
+const categories = [...new Set(technologies.map((technology) => technology.category))];
+---
+
+<SiteLayout title="Civilian technology research" description="A searchable, sourced glossary of industrial and engineering technologies across Taiwan and the broader Indo-Pacific.">
+  <section class="container page-hero">
+    <p class="eyebrow">Cross-Strait Monitor · Technology</p>
+    <h1 class="display">Technology, from process to people.</h1>
+    <p class="lede">A civilian research directory connecting industrial concepts with Mandarin terms, institutions, and primary sources.</p>
+  </section>
+  <section class="container filters">
+    <label>Search technologies<input id="technology-search" type="search" placeholder="Search a term, description, or tag" /></label>
+    <label>Category<select id="technology-category"><option value="">All categories</option>{categories.map((category) => <option value={category}>{category}</option>)}</select></label>
+    <label>Location<select id="technology-country"><option value="">All locations</option>{[...new Set(technologies.map((technology) => technology.country))].map((country) => <option value={country}>{country}</option>)}</select></label>
+    <span id="technology-count" aria-live="polite">{technologies.length} entries</span>
+  </section>
+  <section class="container grid technology-grid" id="technology-list">
+    {technologies.map((technology) => (
+      <article
+        class="technology-card panel"
+        data-search={`${technology.name} ${technology.description} ${technology.tags.join(' ')}`.toLowerCase()}
+        data-category={technology.category}
+        data-country={technology.country}
+      >
+        <div class="card-top"><span class="tag">{technology.category}</span><span>{technology.country}</span></div>
+        <h2>{technology.name}</h2>
+        <p>{technology.description}</p>
+        <div class="terms">
+          <span lang="zh-Hant">{technology.traditional}</span>
+          <span lang="zh-Hans">{technology.simplified}</span>
+          <small lang="zh-Latn-pinyin">{technology.pinyin}</small>
+        </div>
+        <div class="institutions"><strong>Institutions</strong><span>{technology.institutions.join(', ')}</span></div>
+        <div class="tags">{technology.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+        <a href={technology.source} target="_blank" rel="noreferrer">Source / institution ↗</a>
+      </article>
+    ))}
+    <p id="technology-empty" hidden>No technologies match those filters.</p>
+  </section>
+  <section class="container scope-note"><p><strong>Scope:</strong> Civilian industrial and research topics only. Entries are introductory and do not imply endorsement or a comprehensive ranking of capabilities.</p></section>
+</SiteLayout>
+
+<script>
+  const query = document.querySelector<HTMLInputElement>('#technology-search');
+  const category = document.querySelector<HTMLSelectElement>('#technology-category');
+  const country = document.querySelector<HTMLSelectElement>('#technology-country');
+  const cards = [...document.querySelectorAll<HTMLElement>('.technology-card')];
+  const count = document.querySelector<HTMLElement>('#technology-count');
+  const empty = document.querySelector<HTMLElement>('#technology-empty');
+  const filter = () => {
+    const term = query?.value.trim().toLowerCase() ?? '';
+    let visible = 0;
+    cards.forEach((card) => {
+      const matches = (!term || card.dataset.search?.includes(term))
+        && (!category?.value || card.dataset.category === category.value)
+        && (!country?.value || card.dataset.country === country.value);
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (count) count.textContent = `${visible} ${visible === 1 ? 'entry' : 'entries'}`;
+    if (empty) empty.hidden = visible > 0;
+  };
+  query?.addEventListener('input', filter);
+  category?.addEventListener('change', filter);
+  country?.addEventListener('change', filter);
+</script>
+
+<style>
+  .page-hero { padding-block: 58px 22px; }
+  .page-hero h1 { color: var(--navy); margin: 10px 0 14px; }
+  .filters { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; padding-bottom: 20px; }
+  .filters label { display: grid; gap: 5px; color: #536472; font-size: .77rem; font-weight: 700; }
+  .filters input, .filters select { padding: 8px; border: 1px solid var(--line); background: white; min-width: 170px; }
+  .filters span { margin-left: auto; color: var(--muted); font-size: .8rem; }
+  .technology-grid { grid-template-columns: repeat(2, 1fr); }
+  .technology-card { padding: 19px; }
+  .card-top { display: flex; justify-content: space-between; gap: 12px; color: #647384; font-size: .77rem; }
+  .technology-card h2 { margin: 12px 0 6px; font-size: 1.22rem; color: var(--navy); }
+  .technology-card > p { min-height: 48px; margin: 0 0 14px; color: #586976; font-size: .87rem; }
+  .terms { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: baseline; padding-block: 10px; border-block: 1px solid #edf1f3; }
+  .terms span:first-child { font-size: 1.2rem; color: var(--navy); }
+  .terms span:nth-child(2), .terms small { color: #647384; }
+  .institutions { display: grid; gap: 2px; margin: 12px 0; font-size: .8rem; }
+  .institutions span { color: #647384; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .technology-card > a { display: inline-block; margin-top: 13px; color: #2e6a8a; font-size: .8rem; font-weight: 700; }
+  .scope-note { color: #647384; font-size: .85rem; padding-top: 25px; }
+  @media (max-width: 680px) { .technology-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleCard from '@/components/ArticleCard.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { sitePath } from '@/utils/path';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const categories = [...new Set(articles.map((article) => article.data.category))].sort();
+const tags = [...new Set(articles.flatMap((article) => article.data.tags))].sort();
+---
+
+<SiteLayout title="Research and publications" description="Read Cross-Strait Observatory research, explainers, historical context, technology notes, and Mandarin learning articles.">
+  <section class="container page-hero">
+    <p class="eyebrow">Research library</p>
+    <h1 class="display">A growing body of work.</h1>
+    <p class="lede">Long-form research, explainers, and analysis built from linked sources. New Markdown and MDX files are added to this archive automatically.</p>
+  </section>
+  {articles.length ? (
+    <section class="container library">
+      <div class="filters">
+        <div><p class="eyebrow">Categories</p><div class="tag-links">{categories.map((category) => <a class="tag" href={sitePath(`/research/category/${encodeURIComponent(category.toLowerCase().replaceAll(' ', '-'))}/`)}>{category}</a>)}</div></div>
+        <div><p class="eyebrow">Topics</p><div class="tag-links">{tags.map((tag) => <a class="tag" href={sitePath(`/research/tag/${encodeURIComponent(tag.toLowerCase().replaceAll(' ', '-'))}/`)}>{tag}</a>)}</div></div>
+      </div>
+      <div class="grid article-grid">
+        {articles.map((article) => (
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            category={article.data.category}
+            date={article.data.pubDate}
+            href={`/research/${article.data.slug}/`}
+          />
+        ))}
+      </div>
+    </section>
+  ) : (
+    <section class="container empty panel">
+      <h2>Research articles will appear here.</h2>
+      <p>Place a reviewed Markdown or MDX article in the content collection to publish it automatically.</p>
+      <a href={sitePath('/sources/')}>Read the editorial and sourcing approach →</a>
+    </section>
+  )}
+</SiteLayout>
+
+<style>
+  .page-hero { padding-block: 58px 25px; }
+  .page-hero h1 { margin: 10px 0 15px; color: var(--navy); }
+  .library { padding-block: 15px; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 14px; background: white; border: 1px solid var(--line); margin-bottom: 20px; }
+  .filters .eyebrow { margin: 0 0 8px; }
+  .tag-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-links a { text-decoration: none; }
+  .article-grid { grid-template-columns: repeat(3, 1fr); }
+  .empty { padding: 24px; }
+  .empty h2 { color: var(--navy); }
+  .empty p { color: #647384; }
+  .empty a { color: #2e6a8a; font-weight: 700; }
+  @media (max-width: 760px) { .article-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .article-grid, .filters { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,93 @@
+---
+import { navigation } from '@/data/observatory';
+import { sitePath } from '@/utils/path';
+
+const currentPath = Astro.url.pathname.replace(import.meta.env.BASE_URL, '/');
+---
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={sitePath('/')} aria-label="Cross-Strait Observatory home">
+      <img class="brand-logo" src={sitePath('/logo.svg')} alt="" />
+      <span class="brand-name">Cross-Strait<br /><strong>Observatory</strong></span>
+    </a>
+    <div class="header-controls">
+      <button class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+    <details class="nav-disclosure" open>
+      <summary aria-label="Toggle navigation"><span></span><span></span><span></span></summary>
+      <nav aria-label="Main navigation">
+        {navigation.map((item) => (
+          <a
+            href={sitePath(item.href)}
+            aria-current={currentPath === item.href ? 'page' : undefined}
+          >{item.label}</a>
+        ))}
+      </nav>
+    </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  const navDisclosure = document.querySelector<HTMLDetailsElement>('.nav-disclosure');
+  const mobileViewport = window.matchMedia('(max-width: 930px)');
+  const syncNavigation = () => {
+    if (navDisclosure) navDisclosure.open = !mobileViewport.matches;
+  };
+  syncNavigation();
+  mobileViewport.addEventListener('change', syncNavigation);
+
+  const themeToggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const setTheme = (theme: 'light' | 'dark') => {
+    document.documentElement.dataset.theme = theme;
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+      themeToggle.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    }
+  };
+  let savedTheme: string | null = null;
+  try {
+    savedTheme = localStorage.getItem('cso-theme');
+  } catch {
+    savedTheme = null;
+  }
+  setTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  themeToggle?.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(theme);
+    try {
+      localStorage.setItem('cso-theme', theme);
+    } catch {
+      return;
+    }
+  });
+</script>
+
+<style>
+  .site-header { background: white; border-bottom: 1px solid var(--line); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 78px; gap: 24px; }
+  .brand { display: inline-flex; gap: 11px; align-items: center; text-decoration: none; flex: 0 0 auto; }
+  .brand-logo { display: block; width: 40px; height: 40px; }
+  .brand-name { font-size: .77rem; line-height: 1.15; color: #647384; letter-spacing: .01em; }
+  .brand-name strong { color: var(--navy); font-size: .91rem; }
+  .header-controls { display: flex; align-items: center; gap: 12px; }
+  .theme-toggle { padding: 6px 9px; color: var(--navy); background: transparent; border: 1px solid var(--line); border-radius: 2px; font-size: .76rem; cursor: pointer; white-space: nowrap; }
+  .nav-disclosure nav { display: flex; gap: clamp(10px, 1.7vw, 23px); align-items: center; }
+  .nav-disclosure nav a { text-decoration: none; font-size: .78rem; color: #4a5b69; font-weight: 650; white-space: nowrap; }
+  .nav-disclosure nav a:hover, .nav-disclosure nav a[aria-current="page"] { color: var(--blue); }
+  .nav-disclosure summary { display: none; cursor: pointer; }
+  .skip-link { position: absolute; left: -999px; top: 0; padding: 8px; background: white; z-index: 20; }
+  .skip-link:focus { left: 8px; }
+  @media (max-width: 930px) {
+    .header-inner { min-height: 70px; }
+    .header-controls { gap: 4px; }
+    .nav-disclosure { position: relative; }
+    .nav-disclosure summary { display: grid; gap: 4px; padding: 10px; list-style: none; }
+    .nav-disclosure summary::-webkit-details-marker { display: none; }
+    .nav-disclosure summary span { width: 22px; height: 2px; background: var(--navy); }
+    .nav-disclosure nav { display: none; position: absolute; top: 40px; right: 0; z-index: 10; width: min(320px, calc(100vw - 28px)); padding: 12px; background: white; border: 1px solid var(--line); box-shadow: 0 10px 24px #17253418; align-items: stretch; }
+    .nav-disclosure[open] nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+    .nav-disclosure nav a { padding: 8px; }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import VocabularyTrainer from '@/components/VocabularyTrainer';
+import { vocabulary } from '@/data/observatory';
+---
+
+<SiteLayout title="Mandarin learning center" description="Practice Traditional and Simplified Chinese vocabulary with tone-marked pinyin, examples, source notes, and browser-based progress tracking.">
+  <section class="container page-hero">
+    <p class="eyebrow">Cross-Strait Lens · Mandarin</p>
+    <h1 class="display">Words open another window.</h1>
+    <p class="lede">A small learning center for Mandarin terms used in engineering, economics, regional affairs, and everyday research.</p>
+  </section>
+  <section class="container learning-grid">
+    <div>
+      <p class="eyebrow">Practice</p>
+      <h2 class="section-heading">Build useful vocabulary.</h2>
+      <p class="muted">Try flashcards or a short multiple-choice quiz. Progress is stored only in this browser using local storage.</p>
+      <VocabularyTrainer client:load words={vocabulary} />
+    </div>
+    <aside class="learning-notes panel">
+      <h2>About these terms</h2>
+      <p>Entries show Traditional and Simplified Chinese, tone-marked pinyin, an English definition, and an example sentence.</p>
+      <p>Translation verification is shown per entry. Examples are written for language learning, not attributed to external publications.</p>
+      <p>Audio is not required; where supported, browser text-to-speech may be used, but pronunciation and voice quality vary.</p>
+    </aside>
+  </section>
+  <section class="container vocabulary-list">
+    <div class="section-top">
+      <div><p class="eyebrow">Terminology</p><h2 class="section-heading">Browse the word list.</h2></div>
+      <label class="display-toggle">Display
+        <select id="chinese-display" aria-label="Chinese writing system">
+          <option value="traditional">Traditional Chinese</option>
+          <option value="simplified">Simplified Chinese</option>
+          <option value="both">Show both</option>
+        </select>
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Chinese</th><th>Pinyin</th><th>English</th><th>Category</th><th>Verification</th></tr></thead>
+        <tbody>
+          {vocabulary.map((word) => (
+            <tr>
+              <td class="chinese-term"><span class="traditional" lang="zh-Hant">{word.traditional}</span><span class="simplified" lang="zh-Hans">{word.simplified}</span></td>
+              <td lang="zh-Latn-pinyin">{word.pinyin}</td><td>{word.english}</td><td>{word.category}</td>
+              <td>{word.verified ? 'Verified' : 'Unverified'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note">Dictionary reference: <a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noreferrer">Ministry of Education, Taiwan Revised Mandarin Chinese Dictionary ↗</a>. Individual entries will link to specific records as this list expands.</p>
+  </section>
+</SiteLayout>
+
+<script>
+  const display = document.querySelector<HTMLSelectElement>('#chinese-display');
+  const updateDisplay = () => {
+    const mode = display?.value ?? 'traditional';
+    document.querySelectorAll<HTMLElement>('.traditional').forEach((element) => { element.hidden = mode === 'simplified'; });
+    document.querySelectorAll<HTMLElement>('.simplified').forEach((element) => { element.hidden = mode === 'traditional'; });
+  };
+  display?.addEventListener('change', updateDisplay);
+  updateDisplay();
+</script>
+
+<style>
+  .page-hero { padding-block: 58px 25px; }
+  .page-hero h1 { margin: 10px 0 15px; color: var(--navy); }
+  .learning-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(230px, .7fr); gap: 20px; align-items: start; padding-block: 18px 30px; }
+  .learning-grid h2 { color: var(--navy); }
+  .learning-notes { padding: 20px; }
+  .learning-notes h2 { margin-top: 0; font-size: 1.15rem; }
+  .learning-notes p { color: #586976; font-size: .85rem; }
+  .vocabulary-list { padding-block: 24px; }
+  .section-top { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+  .display-toggle { color: #647384; font-size: .78rem; }
+  .display-toggle select { display: block; padding: 7px; border: 1px solid var(--line); background: white; }
+  .table-wrap { overflow-x: auto; background: white; border: 1px solid var(--line); }
+  table { width: 100%; min-width: 650px; border-collapse: collapse; text-align: left; }
+  th, td { padding: 11px 13px; border-bottom: 1px solid #e8edef; font-size: .83rem; }
+  th { background: #f4f7f8; color: #536472; }
+  .chinese-term { display: flex; gap: 6px; flex-wrap: wrap; color: var(--navy); font-size: 1.05rem; }
+  td { color: #586976; }
+  .source-note { color: #647384; font-size: .78rem; }
+  .source-note a { color: #2e6a8a; }
+  @media (max-width: 780px) { .learning-grid { grid-template-columns: 1fr; } }
+</style>

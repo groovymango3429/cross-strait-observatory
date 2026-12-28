@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ink: #172534;
+  --muted: #647384;
+  --navy: #122a3a;
+  --blue: #2e6a8a;
+  --line: #d8e0e5;
+  --paper: #f5f7f8;
+  --surface: #fff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+a { color: inherit; }
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: #d7e8f0; }
+.container { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+.eyebrow { color: var(--blue); font-size: .73rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.display { font-size: clamp(2.5rem, 5.2vw, 4.5rem); letter-spacing: -.055em; line-height: 1.04; max-width: 850px; }
+.section-heading { font-size: clamp(1.6rem, 2.8vw, 2.35rem); letter-spacing: -.035em; line-height: 1.2; margin: 0; }
+.lede { color: var(--muted); font-size: 1.1rem; max-width: 720px; }
+.button { display: inline-flex; align-items: center; justify-content: center; padding: .68rem 1rem; border: 1px solid var(--navy); background: var(--navy); color: white; text-decoration: none; font-weight: 700; border-radius: 3px; cursor: pointer; }
+.button.secondary { background: transparent; color: var(--navy); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.grid { display: grid; gap: 18px; }
+.card-link { text-decoration: none; }
+.card-link:hover h3, .card-link:focus-visible h3 { color: var(--blue); }
+.muted { color: var(--muted); }
+.tag { display: inline-block; padding: .2rem .55rem; background: #eaf0f3; color: #355062; font-size: .76rem; border-radius: 2px; }
+:focus-visible { outline: 3px solid #78aaca; outline-offset: 3px; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e6edf1;
+  --muted: #b4c1c9;
+  --navy: #e2edf2;
+  --blue: #9ac5dc;
+  --line: #3a4b56;
+  --paper: #111b22;
+  --surface: #1b2a34;
+}
+html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .source-list,
+html[data-theme="dark"] .search-results,
+html[data-theme="dark"] .search-box input,
+html[data-theme="dark"] .filters input,
+html[data-theme="dark"] .filters select,
+html[data-theme="dark"] .chart-toolbar select,
+html[data-theme="dark"] .display-toggle select,
+html[data-theme="dark"] .quiz-options > button:not(.button),
+html[data-theme="dark"] .trainer-bottom button,
+html[data-theme="dark"] .mode-toggle button { background: var(--surface); color: var(--ink); }
+html[data-theme="dark"] .nav-disclosure nav,
+html[data-theme="dark"] .chart-panel,
+html[data-theme="dark"] .trainer,
+html[data-theme="dark"] .table-wrap { background: var(--surface); }
+html[data-theme="dark"] .monitor-strip,
+html[data-theme="dark"] .hero-aside,
+html[data-theme="dark"] .source-card,
+html[data-theme="dark"] .answer,
+html[data-theme="dark"] .comparison-note,
+html[data-theme="dark"] .policy-note,
+html[data-theme="dark"] th,
+html[data-theme="dark"] .quiz-options > button:not(.button):hover { background: #243743; }
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] time,
+html[data-theme="dark"] li,
+html[data-theme="dark"] dt,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .brand-name,
+html[data-theme="dark"] .article-card p,
+html[data-theme="dark"] .stat-card p,
+html[data-theme="dark"] .event-card p,
+html[data-theme="dark"] .technology-card > p,
+html[data-theme="dark"] .source-card p,
+html[data-theme="dark"] .method-card p,
+html[data-theme="dark"] .source-row p,
+html[data-theme="dark"] .prose { color: var(--muted); }
+html[data-theme="dark"] a:not(.button) { color: var(--blue); }
+html[data-theme="dark"] .button:not(.secondary) { background: #2e6a8a; border-color: #2e6a8a; color: white; }
+html[data-theme="dark"] .tag { background: #304550; color: #d2e0e7; }
+html[data-theme="dark"] .article-header h1,
+html[data-theme="dark"] .word-card .hanzi { color: var(--navy); }
+@media (max-width: 640px) {
+  .container { width: min(100% - 28px, 1160px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

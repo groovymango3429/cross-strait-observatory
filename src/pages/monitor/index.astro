@@ -1,0 +1,77 @@
+---
+import IndicatorChart from '@/components/IndicatorChart';
+import RegionalMap from '@/components/RegionalMap';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { datasets, timelineEvents } from '@/data/observatory';
+import { sitePath } from '@/utils/path';
+
+const dataset = datasets[0];
+const event = timelineEvents[timelineEvents.length - 1];
+---
+
+<SiteLayout title="Cross-Strait Monitor" description="Explore documented economic indicators, historical context, and civilian research locations across the Indo-Pacific.">
+  <section class="container page-hero">
+    <p class="eyebrow">Cross-Strait Monitor</p>
+    <h1 class="display">Track change. Keep the context.</h1>
+    <p class="lede">A static-first observatory for public economic data, historical developments, and civilian research connections across the Indo-Pacific.</p>
+  </section>
+  <section class="container page-section">
+    <div class="section-title">
+      <div><p class="eyebrow">Economic dashboard</p><h2 class="section-heading">{dataset.title}</h2></div>
+      <a class="button secondary download" href={sitePath(dataset.file)} download>Download CSV</a>
+    </div>
+    <div class="dashboard-grid">
+      <div><IndicatorChart client:visible csvUrl={sitePath(dataset.file)} countries={dataset.countries} /></div>
+      <aside class="dataset-details panel">
+        <h3>Dataset record</h3>
+        <dl>
+          <dt>Source</dt><dd><a href={dataset.sourceUrl} target="_blank" rel="noreferrer">{dataset.sourceOrganization} ↗</a></dd>
+          <dt>Indicator</dt><dd>{dataset.indicator}</dd>
+          <dt>Coverage</dt><dd>{dataset.dateRange}</dd>
+          <dt>Frequency</dt><dd>{dataset.frequency}</dd>
+          <dt>Units</dt><dd>{dataset.units}</dd>
+          <dt>Last successful update</dt><dd>{dataset.lastSuccessfulUpdate ?? 'Not yet updated'}</dd>
+        </dl>
+        <p>{dataset.methodology}</p>
+        <p class="small-note">{dataset.limitations.join(' ')}</p>
+        <a href={sitePath('/sources/')}>Data sources and methodology →</a>
+      </aside>
+    </div>
+  </section>
+  <section class="container page-section">
+    <div class="section-title">
+      <div><p class="eyebrow">Regional map</p><h2 class="section-heading">Civilian research connections</h2></div>
+    </div>
+    <div class="map-panel panel"><RegionalMap client:visible /></div>
+    <p class="small-note">Selected public institutions and industrial research locations are illustrative reference points, not comprehensive inventories. No military asset data is displayed. Map tiles © OpenStreetMap contributors.</p>
+  </section>
+  <section class="container page-section">
+    <div class="panel context-card">
+      <div><p class="eyebrow">Historical context</p><h2>{event.title}</h2><p>{event.summary}</p></div>
+      <div><span class="tag">{new Date(event.date).getFullYear()}</span><a href={event.source} target="_blank" rel="noreferrer">Read source ↗</a></div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .page-hero { padding-block: 58px 34px; }
+  .page-hero h1 { color: var(--navy); margin: 10px 0 16px; }
+  .page-section { padding-block: 26px; }
+  .section-title { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+  .section-title .eyebrow { margin-bottom: 7px; }
+  .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(240px, .75fr); gap: 18px; align-items: start; }
+  .dataset-details { padding: 18px; }
+  .dataset-details h3 { margin: 0 0 12px; color: var(--navy); }
+  dl { display: grid; grid-template-columns: 1fr 1.2fr; gap: 7px 12px; font-size: .8rem; }
+  dt { color: #647384; }
+  dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+  dd a, .dataset-details > a, .context-card a { color: #2e6a8a; }
+  .dataset-details p { color: #536472; font-size: .8rem; }
+  .small-note { color: #647384; font-size: .78rem; }
+  .map-panel { overflow: hidden; padding: 10px; }
+  .context-card { display: flex; justify-content: space-between; gap: 30px; padding: 22px; }
+  .context-card h2 { margin: 8px 0; font-size: 1.3rem; }
+  .context-card p { margin: 0; color: #647384; }
+  .context-card > div:last-child { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; white-space: nowrap; }
+  @media (max-width: 760px) { .dashboard-grid { grid-template-columns: 1fr; } .context-card { flex-direction: column; } }
+</style>

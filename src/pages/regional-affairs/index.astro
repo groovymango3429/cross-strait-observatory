@@ -1,0 +1,66 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import RegionalMap from '@/components/RegionalMap';
+import { timelineEvents } from '@/data/observatory';
+import { sitePath } from '@/utils/path';
+---
+
+<SiteLayout title="Regional affairs" description="Explore civilian institutions, historical context, economic ties, and public-interest issues across the Indo-Pacific.">
+  <section class="container page-hero">
+    <p class="eyebrow">Cross-Strait Monitor · Regional affairs</p>
+    <h1 class="display">A region connected in many ways.</h1>
+    <p class="lede">Regional affairs are shaped by diplomacy, history, technology, trade, and human connections. This section focuses on public, civilian context.</p>
+  </section>
+  <section class="container region-map">
+    <div class="section-top"><div><p class="eyebrow">Geographic context</p><h2 class="section-heading">Selected civilian research locations</h2></div></div>
+    <div class="panel map-panel"><RegionalMap client:visible /></div>
+    <p class="small-note">Map markers are non-exhaustive reference locations. They do not represent live monitoring or operational information. Map data © OpenStreetMap contributors.</p>
+  </section>
+  <section class="container topic-grid">
+    <article class="panel topic-card">
+      <span class="eyebrow">Diplomacy</span><h2>Institutions and relationships</h2>
+      <p>Understand regional relationships through formal agreements, public statements, and historical context. Always read documents in full and note their authorship and date.</p>
+      <a href={sitePath('/history/')}>Browse historical milestones →</a>
+    </article>
+    <article class="panel topic-card">
+      <span class="eyebrow">Economic connections</span><h2>Trade and production</h2>
+      <p>Regional production networks connect firms, workers, consumers, and governments. Trade statistics are sensitive to definitions, reporting systems, and revisions.</p>
+      <a href={sitePath('/economics/')}>Review economic indicators →</a>
+    </article>
+    <article class="panel topic-card">
+      <span class="eyebrow">Research and technology</span><h2>Civilian innovation ecosystems</h2>
+      <p>Compare the organizations and public research shaping semiconductors, precision manufacturing, and engineering across the region.</p>
+      <a href={sitePath('/technology/')}>Explore technology topics →</a>
+    </article>
+  </section>
+  <section class="container region-event">
+    <p class="eyebrow">Selected context</p>
+    <h2>{timelineEvents[2].title}</h2>
+    <p>{timelineEvents[2].summary}</p>
+    <a href={timelineEvents[2].source} target="_blank" rel="noreferrer">Source reference ↗</a>
+  </section>
+  <section class="container policy-note">
+    <strong>Scope and safety</strong>
+    <p>This site does not provide live military tracking, surveillance, targeting, or real-time military asset mapping. Geographic features are limited to public civilian research and educational context.</p>
+  </section>
+</SiteLayout>
+
+<style>
+  .page-hero { padding-block: 58px 25px; }
+  .page-hero h1 { margin: 10px 0 15px; color: var(--navy); }
+  .region-map, .topic-grid { padding-block: 22px; }
+  .section-top { margin-bottom: 14px; }
+  .section-top .eyebrow { margin: 0 0 7px; }
+  .map-panel { overflow: hidden; padding: 10px; }
+  .small-note, .policy-note { color: #647384; font-size: .8rem; }
+  .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .topic-card { padding: 19px; }
+  .topic-card h2 { color: var(--navy); font-size: 1.15rem; margin: 9px 0; }
+  .topic-card p, .region-event p { color: #586976; font-size: .87rem; }
+  .topic-card a, .region-event a { color: #2e6a8a; font-size: .82rem; font-weight: 700; }
+  .region-event { border-top: 1px solid var(--line); padding-block: 23px; }
+  .region-event h2 { font-size: 1.25rem; color: var(--navy); }
+  .policy-note { border-left: 3px solid #aac2d0; padding: 15px; background: #eaf0f3; margin-top: 12px; }
+  .policy-note p { margin-bottom: 0; }
+  @media (max-width: 760px) { .topic-grid { grid-template-columns: 1fr; } }
+</style>

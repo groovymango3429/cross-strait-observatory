@@ -1,0 +1,171 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { sourceComparisons } from '@/data/observatory';
+import { sitePath } from '@/utils/path';
+
+const vocabularyLinks: Record<string, string> = {
+  'semiconductor industry': '半導體',
+  'cross-Strait trade': '貿易',
+};
+---
+
+<SiteLayout title="Cross-Strait Lens" description="Compare how organizations and publications frame regional economic, technological, and historical developments without labeling sources as truthful or deceptive.">
+  <section class="container page-hero">
+    <p class="eyebrow">Cross-Strait Lens</p>
+    <h1 class="display">Read across sources. Notice what changes.</h1>
+    <p class="lede">This comparison desk links to original material and puts summaries side by side. Different scope, definitions, and editorial purpose matter as much as wording.</p>
+  </section>
+  <section class="container lens-filters" aria-label="Comparison filters">
+    <label>Search topics<input id="lens-search" type="search" placeholder="Search a topic or summary" /></label>
+    <label>Source region<select id="lens-region"><option value="">All source regions</option><option value="Taiwan">Taiwan</option><option value="International">International</option></select></label>
+    <label>Chronology<select id="lens-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+    <label>Terminology<select id="lens-language"><option value="english">English</option><option value="traditional">Traditional Chinese</option><option value="simplified">Simplified Chinese</option></select></label>
+    <span id="lens-count" aria-live="polite">{sourceComparisons.length} comparisons</span>
+  </section>
+  <section class="container comparison-list" id="comparison-list">
+    {sourceComparisons.map((comparison) => (
+      <article class="comparison panel" data-topic={comparison.topic.toLowerCase()} data-date={comparison.date}>
+        <div class="comparison-heading">
+          <div><p class="eyebrow">Topic comparison</p><h2>{comparison.topic}</h2></div>
+          <time datetime={comparison.date}>Comparison added {new Date(comparison.date).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time>
+        </div>
+        <div class="terminology-row" data-terminology>
+          <strong>Key terminology</strong>
+          <span class="term-english" lang="en">{comparison.terminology.english}</span>
+          <span class="term-traditional" lang="zh-Hant" hidden>{comparison.terminology.traditional}</span>
+          <span class="term-simplified" lang="zh-Hans" hidden>{comparison.terminology.simplified}</span>
+          <a href={sitePath(`/mandarin/?term=${encodeURIComponent(vocabularyLinks[comparison.terminology.english])}`)}>Practice a related Mandarin term →</a>
+        </div>
+        <div class="source-grid">
+          {comparison.sources.map((source) => (
+            <section class="source-card" data-region={source.region}>
+              <span class="tag">{source.region}</span>
+              <h3>{source.publication}</h3>
+              <p class="publication-date">Publication date: {source.publicationDate ?? 'Not recorded'}</p>
+              <p class="language">Original language: {source.language}</p>
+              <p>{source.summary}</p>
+              <dl><dt>Terminology</dt><dd>{source.terminology}</dd></dl>
+              <a href={source.url} target="_blank" rel="noreferrer">Open original source ↗</a>
+            </section>
+          ))}
+        </div>
+        <aside class="comparison-note"><strong>Comparison note</strong><p>{comparison.note}</p></aside>
+      </article>
+    ))}
+  </section>
+  <section class="container lens-method">
+    <h2>How to use this page</h2>
+    <ul>
+      <li>Summaries are editorial descriptions, not quotations. Consult the linked publication for its complete reporting and context.</li>
+      <li>A difference in terminology or emphasis is not, on its own, evidence that a source is inaccurate.</li>
+      <li>Compare the original language, publication date, definitions, and evidence before drawing conclusions.</li>
+      <li>We do not reproduce full copyrighted articles or fabricate quotations.</li>
+    </ul>
+    <a class="button secondary" href={sitePath('/sources/')}>Read sourcing standards</a>
+  </section>
+</SiteLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('#lens-search');
+  const region = document.querySelector<HTMLSelectElement>('#lens-region');
+  const sort = document.querySelector<HTMLSelectElement>('#lens-sort');
+  const language = document.querySelector<HTMLSelectElement>('#lens-language');
+  const list = document.querySelector<HTMLElement>('#comparison-list');
+  const count = document.querySelector<HTMLElement>('#lens-count');
+  const cards = [...document.querySelectorAll<HTMLElement>('.comparison')];
+  const highlight = (card: HTMLElement, term: string) => {
+    card.querySelectorAll('mark.search-highlight').forEach((mark) => mark.replaceWith(document.createTextNode(mark.textContent ?? '')));
+    card.normalize();
+    if (!term) return;
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    while (walker.nextNode()) {
+      if (walker.currentNode.textContent?.toLowerCase().includes(term)) nodes.push(walker.currentNode as Text);
+    }
+    nodes.forEach((node) => {
+      const content = node.textContent ?? '';
+      const pattern = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+      const fragment = document.createDocumentFragment();
+      let previous = 0;
+      for (const match of content.matchAll(pattern)) {
+        const index = match.index ?? 0;
+        fragment.append(document.createTextNode(content.slice(previous, index)));
+        const mark = document.createElement('mark');
+        mark.className = 'search-highlight';
+        mark.textContent = match[0];
+        fragment.append(mark);
+        previous = index + match[0].length;
+      }
+      fragment.append(document.createTextNode(content.slice(previous)));
+      node.replaceWith(fragment);
+    });
+  };
+  const filter = () => {
+    const term = search?.value.trim().toLowerCase() ?? '';
+    let visible = 0;
+    cards.forEach((card) => {
+      const matchesTopic = !term || card.dataset.topic?.includes(term)
+        || [...card.querySelectorAll('.source-card')].some((source) => source.textContent?.toLowerCase().includes(term));
+      const sources = [...card.querySelectorAll<HTMLElement>('.source-card')];
+      let visibleSources = 0;
+      sources.forEach((source) => {
+        const matchesRegion = !region?.value || source.dataset.region === region.value;
+        source.hidden = !matchesRegion;
+        if (matchesRegion) visibleSources += 1;
+      });
+      card.hidden = !matchesTopic || visibleSources === 0;
+      if (!card.hidden) visible += 1;
+      highlight(card, term);
+    });
+    if (count) count.textContent = `${visible} ${visible === 1 ? 'comparison' : 'comparisons'}`;
+    if (list && sort?.value) {
+      const ordered = [...cards].sort((a, b) => {
+        const difference = (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '');
+        return sort.value === 'newest' ? -difference : difference;
+      });
+      ordered.forEach((card) => list.append(card));
+    }
+    const display = language?.value ?? 'english';
+    document.querySelectorAll<HTMLElement>('.term-english').forEach((element) => { element.hidden = display !== 'english'; });
+    document.querySelectorAll<HTMLElement>('.term-traditional').forEach((element) => { element.hidden = display !== 'traditional'; });
+    document.querySelectorAll<HTMLElement>('.term-simplified').forEach((element) => { element.hidden = display !== 'simplified'; });
+  };
+  search?.addEventListener('input', filter);
+  region?.addEventListener('change', filter);
+  sort?.addEventListener('change', filter);
+  language?.addEventListener('change', filter);
+</script>
+
+<style>
+  .page-hero { padding-block: 58px 25px; }
+  .page-hero h1 { margin: 10px 0 16px; color: var(--navy); }
+  .lens-filters { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; padding-bottom: 18px; }
+  .lens-filters label { display: grid; gap: 5px; color: #536472; font-size: .77rem; font-weight: 700; }
+  .lens-filters input, .lens-filters select { min-width: 175px; padding: 8px; border: 1px solid var(--line); background: white; }
+  .lens-filters span { margin-left: auto; color: var(--muted); font-size: .8rem; }
+  .comparison-list { display: grid; gap: 18px; }
+  .comparison { padding: 21px; }
+  .comparison-heading { display: flex; justify-content: space-between; gap: 20px; align-items: end; border-bottom: 1px solid #e8edef; padding-bottom: 13px; }
+  .comparison-heading .eyebrow { margin-bottom: 5px; }
+  .comparison-heading h2 { margin: 0; color: var(--navy); font-size: 1.3rem; }
+  .comparison-heading time { color: #647384; font-size: .78rem; }
+  .terminology-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 12px 0 0; font-size: .84rem; }
+  .terminology-row span:not([hidden]) { color: #355062; font-size: 1.05rem; }
+  .terminology-row a { color: #2e6a8a; font-size: .77rem; font-weight: 700; }
+  .source-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding-top: 16px; }
+  .source-card { padding: 16px; background: #f7f9fa; }
+  .source-card h3 { margin: 11px 0 0; font-size: 1rem; }
+  .source-card p { color: #586976; font-size: .86rem; }
+  .source-card .language { font-size: .76rem; margin: 2px 0; }
+  .source-card .publication-date { font-size: .76rem; margin: 2px 0; }
+  .source-card dl { display: flex; gap: 8px; flex-wrap: wrap; font-size: .78rem; }
+  .source-card dd { margin: 0; font-weight: 700; }
+  .source-card a { color: #2e6a8a; font-size: .8rem; font-weight: 700; }
+  .comparison-note { margin-top: 14px; padding: 12px; border-left: 3px solid #aac2d0; background: #f2f6f7; font-size: .82rem; }
+  .comparison-note p { color: #586976; margin: 3px 0 0; }
+  .lens-method { padding-block: 35px; max-width: 860px; }
+  .lens-method h2 { color: var(--navy); }
+  .lens-method li { margin-block: 7px; color: #586976; }
+  .comparison mark { background: #e6dca3; color: #24333e; }
+  @media (max-width: 650px) { .source-grid { grid-template-columns: 1fr; } .comparison-heading { align-items: flex-start; flex-direction: column; } }
+</style>
